@@ -1,17 +1,26 @@
-import { Body, Controller, Param, Post } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  ConflictException,
+  Controller,
+  NotFoundException,
+  Param,
+  ParseIntPipe,
+  Post,
+} from '@nestjs/common';
 import { DbService } from '../db/db.service';
 import { TicketsQueue } from '../tickets/tickets.queue';
+import { BookRequest } from './book-request/book-request.interface';
+import { EventsService } from './events.service';
 
-type BookRequest = {
-  name: string;
-  email: string;
-};
+
 
 @Controller('events')
 export class EventsController {
   constructor(
     private readonly db: DbService,
     private readonly tickets: TicketsQueue,
+    private readonly eventsService: EventsService
   ) {}
 
   /**
@@ -52,7 +61,7 @@ export class EventsController {
    * Delete this comment when you are done.
    */
   @Post(':id/book')
-  async book(@Param('id') eventId: string, @Body() body: BookRequest) {
-    throw new Error('Not built yet. This endpoint is your task.');
+  async book(@Param('id', ParseIntPipe) eventId: number, @Body() payload: BookRequest) {
+    return this.eventsService.book(eventId,payload)
   }
 }

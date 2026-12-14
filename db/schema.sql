@@ -22,7 +22,9 @@ CREATE TABLE bookings (
   -- 'confirmed' = booked, ticket is ready
   status      TEXT        NOT NULL DEFAULT 'pending',
   ticket_code TEXT,
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  -- One booking per email per event, enforced by Postgres even under concurrent requests.
+  UNIQUE (event_id, email)
 );
 
 CREATE INDEX bookings_event_id_idx ON bookings (event_id);

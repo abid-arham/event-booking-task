@@ -43,6 +43,15 @@ async function bootstrap() {
       // to 'confirmed'.
       //
       // generateTicket is already imported above.
+      if (job.name === 'ticket') {
+        const { bookingId, name } = job.data;
+        const ticketCode = generateTicket(bookingId, name);
+        await db.query(
+          "UPDATE bookings SET status = 'confirmed', ticket_code = $1 WHERE id = $2",
+          [ticketCode, bookingId],
+        );
+        return;
+      }
 
       throw new Error(`[worker] no handler for job "${job.name}"`);
     },
