@@ -1,6 +1,6 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { DbService } from '../db/db.service';
-import { BookRequest } from './book-request/book-request.interface';
+import { BookRequestDto } from './book-request/book-request.dto';
 import { TicketsQueue } from '../tickets/tickets.queue';
 
 @Injectable()
@@ -8,14 +8,9 @@ export class EventsService {
 
       constructor(private readonly db: DbService, private readonly tickets: TicketsQueue,) {}
 
-      async book(eventId:number, payload:BookRequest){
+      async book(eventId:number, payload:BookRequestDto){
 
-
-    const name = typeof payload?.name === 'string' ? payload.name.trim() : '';
-    const email = typeof payload?.email === 'string' ? payload.email.trim().toLowerCase() : '';
-    if (!name || !email.includes('@')) {
-      throw new BadRequestException('name and a valid email are required');
-    }
+    const { name, email } = payload;
     if (eventId < 1 || eventId > 2_147_483_647) throw new NotFoundException('Event not found');
 
     const booking = await this.db.transaction(async (client) => {
